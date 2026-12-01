@@ -26,6 +26,10 @@ export TEST=1
   stub curl \
     "-fsSL --retry 3 --retry-connrefused -o * * : echo 'rate limit exceeded' > \$6"
 
+  # The plugin-tester image has no openssl.
+  stub openssl \
+    "dgst -sha256 * : echo 'SHA2-256(file)= 0000'"
+
   run $PWD/hooks/pre-command
   assert_failure
   assert_output --partial "Checksum verification failed"
@@ -33,6 +37,7 @@ export TEST=1
   refute_output --partial "can only"
 
   unstub curl
+  unstub openssl
   unset BUILDKITE_PLUGIN_DOCKER_LOGIN_GCR_REGISTRIES_0
 }
 

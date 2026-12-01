@@ -51,7 +51,7 @@ if ! DOCKER_CREDS_GCR_BIN=$(command -v docker-credential-gcr); then
   if [[ "${checksum}" != "${CHECKSUMS[$arch]}" ]]; then
     echo "+++ ${emoji} 🚨 Checksum verification failed for '$tarball', got '$checksum' and expected '${CHECKSUMS[$arch]}'"
     echo "Downloaded $(wc -c <"$tarball") bytes. First 200 bytes:"
-    head -c 200 "$tarball" | tr -cd '[:print:]\n'
+    head -c 200 "$tarball" | LC_ALL=C sed 's/[^[:print:]]/?/g'
     echo
     exit 1
   fi
