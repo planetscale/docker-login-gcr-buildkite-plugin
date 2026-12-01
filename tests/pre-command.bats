@@ -20,17 +20,33 @@ export TEST=1
   assert_output --partial "No registries specified"
 }
 
+@test "checksum mismatch prints the downloaded file and fails" {
+  export BUILDKITE_PLUGIN_DOCKER_LOGIN_GCR_REGISTRIES_0="us-docker.pkg.dev"
+
+  stub curl \
+    "-fsSL --retry 3 --retry-connrefused -o * * : echo 'rate limit exceeded' > \$6"
+
+  run $PWD/hooks/pre-command
+  assert_failure
+  assert_output --partial "Checksum verification failed"
+  assert_output --partial "rate limit exceeded"
+  refute_output --partial "can only"
+
+  unstub curl
+  unset BUILDKITE_PLUGIN_DOCKER_LOGIN_GCR_REGISTRIES_0
+}
+
 @test "login to single registry" {
   export BUILDKITE_PLUGIN_DOCKER_LOGIN_GCR_REGISTRIES_0="us-docker.pkg.dev"
 
   stub docker-credential-gcr \
-    "get : echo 'docker-credential-gcr stubbed'"
+    "get : cat >/dev/null; echo 'docker-credential-gcr stubbed'"
 
   stub jq \
-    "-r .Secret : echo 'jq stubbed'"
+    "-r .Secret : cat >/dev/null; echo 'jq stubbed'"
 
   stub docker \
-    "login --username oauth2accesstoken --password-stdin https://us-docker.pkg.dev : echo logging in to us-docker.pkg.dev"
+    "login --username oauth2accesstoken --password-stdin https://us-docker.pkg.dev : cat >/dev/null; echo logging in to us-docker.pkg.dev"
 
   run $PWD/hooks/pre-command
   assert_success
@@ -47,16 +63,16 @@ export TEST=1
   export BUILDKITE_PLUGIN_DOCKER_LOGIN_GCR_REGISTRIES_1="eu-docker.pkg.dev"
 
   stub docker-credential-gcr \
-    "get : echo 'docker-credential-gcr stubbed'" \
-    "get : echo 'docker-credential-gcr stubbed'"
+    "get : cat >/dev/null; echo 'docker-credential-gcr stubbed'" \
+    "get : cat >/dev/null; echo 'docker-credential-gcr stubbed'"
 
   stub jq \
-    "-r .Secret : echo 'jq stubbed'" \
-    "-r .Secret : echo 'jq stubbed'"
+    "-r .Secret : cat >/dev/null; echo 'jq stubbed'" \
+    "-r .Secret : cat >/dev/null; echo 'jq stubbed'"
 
   stub docker \
-    "login --username oauth2accesstoken --password-stdin https://us-docker.pkg.dev : echo logging in to us-docker.pkg.dev" \
-    "login --username oauth2accesstoken --password-stdin https://eu-docker.pkg.dev : echo logging in to eu-docker.pkg.dev"
+    "login --username oauth2accesstoken --password-stdin https://us-docker.pkg.dev : cat >/dev/null; echo logging in to us-docker.pkg.dev" \
+    "login --username oauth2accesstoken --password-stdin https://eu-docker.pkg.dev : cat >/dev/null; echo logging in to eu-docker.pkg.dev"
 
   run $PWD/hooks/pre-command
   assert_success

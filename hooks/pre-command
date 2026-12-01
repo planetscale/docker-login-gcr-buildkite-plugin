@@ -53,7 +53,7 @@ if ! DOCKER_CREDS_GCR_BIN=$(command -v docker-credential-gcr); then
     echo "Downloaded $(wc -c <"$tarball") bytes. First 200 bytes:"
     head -c 200 "$tarball" | tr -cd '[:print:]\n'
     echo
-    return 1
+    exit 1
   fi
 
   tar -C "$tmp_dir" -xzvf "$tarball" -- docker-credential-gcr
