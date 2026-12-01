@@ -44,13 +44,16 @@ if ! DOCKER_CREDS_GCR_BIN=$(command -v docker-credential-gcr); then
   tarball="$tmp_dir/docker-credential-gcr.tar.gz"
 
   echo "~~~ ${emoji} Downloading docker-credential-gcr"
-  curl -L -o "$tarball" \
+  curl -fsSL --retry 3 --retry-connrefused -o "$tarball" \
     "https://github.com/GoogleCloudPlatform/docker-credential-gcr/releases/download/v${VERSION}/docker-credential-gcr_linux_${arch}-${VERSION}.tar.gz"
 
   checksum=$(openssl dgst -sha256 "$tarball" | awk '{print $2}')
   if [[ "${checksum}" != "${CHECKSUMS[$arch]}" ]]; then
     echo "+++ ${emoji} 🚨 Checksum verification failed for '$tarball', got '$checksum' and expected '${CHECKSUMS[$arch]}'"
-    return 1
+    echo "Downloaded $(wc -c <"$tarball") bytes. First 200 bytes:"
+    head -c 200 "$tarball" | LC_ALL=C sed 's/[^[:print:]]/?/g'
+    echo
+    exit 1
   fi
 
   tar -C "$tmp_dir" -xzvf "$tarball" -- docker-credential-gcr
