@@ -16,7 +16,7 @@ Add the following to your `pipeline.yml`:
 steps:
   - command: ./run_build.sh
     plugins:
-      - planetscale/docker-login-gcr#v0.0.2:
+      - planetscale/docker-login-gcr#v0.0.3:
           registries: ["us-docker.pkg.dev", "gcr.io"] # required. One or more GAR or GCR endpoints to auth
 ```
 
@@ -29,7 +29,7 @@ steps:
       - gcp-workload-identity-federation#v1.1.0:
           audience: "//iam.googleapis.com/projects/1234567890123/locations/global/workloadIdentityPools/buildkite/providers/buildkite"
           service_account: "my-gsa@my-project.iam.gserviceaccount.com"
-      - planetscale/docker-login-gcr#v0.0.2:
+      - planetscale/docker-login-gcr#v0.0.3:
           registries: ["us-docker.pkg.dev", "gcr.io"] # required. One or more GAR or GCR endpoints to auth
 ```
 
